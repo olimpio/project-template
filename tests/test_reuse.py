@@ -156,5 +156,43 @@ class ReuseTests(unittest.TestCase):
         self.assertIn("branch local ausente", self.cli("post-merge", "missing").stdout)
 
 
+    def test_post_merge_preserves_branches_in_ambiguous_states(self):
+        self.cli("init")
+        self.git("add", ".")
+        self.git("commit", "-qm", "Initial fixture")
+        base = self.git("rev-parse", "HEAD").stdout.strip()
+        self.git("clone", "-q", "--bare", ".", str(self.remote))
+        self.cli("init", "--url", str(self.remote))
+
+        self.git("switch", "-qc", "docs/squash")
+        self.write("example.md", "Projeto simulado\n")
+        self.git("add", "example.md")
+        self.git("commit", "-qm", "Feature")
+        feature = self.git("rev-parse", "HEAD").stdout.strip()
+        self.git("switch", "-q", "trunk")
+        self.git("merge", "--squash", "docs/squash")
+        self.git("commit", "-qm", "Squashed feature")
+        self.git("--git-dir", str(self.remote), "fetch", "-q", "--no-tags",
+                 str(self.project), "refs/heads/trunk:refs/heads/trunk")
+        result = self.cli("post-merge", "docs/squash")
+        self.assertIn("sem prova de ancestralidade", result.stdout)
+        self.assertEqual(self.git("rev-parse", "docs/squash").stdout.strip(), feature)
+
+        self.git("branch", "docs/occupied", base)
+        worktree = self.scratch / "worktree"
+        self.git("worktree", "add", "-q", str(worktree), "docs/occupied")
+        result = self.cli("post-merge", "docs/occupied")
+        self.assertIn("integrada e preservada", result.stdout)
+        self.assertTrue((worktree / "README.md").exists())
+
+        self.write("local.md", "Commit local da base\n")
+        self.git("add", "local.md")
+        self.git("commit", "-qm", "Local change")
+        result = self.cli("post-merge", "docs/occupied", expected=1)
+        self.assertIn("base local diverge", result.stderr)
+        self.assertTrue((self.project / "local.md").exists())
+        self.git("show-ref", "--verify", "refs/heads/docs/occupied")
+
+
 if __name__ == "__main__":
     unittest.main()
