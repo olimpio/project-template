@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Testes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Preparar Gitleaks para os testes do template
+        run: python3 scripts/project.py install-hooks --download-gitleaks
+      - name: Executar testes
+        run: python3 scripts/project.py test
+  security:
+    name: Segurança
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Preparar Gitleaks e verificar histórico
+        run: |
+          python3 scripts/project.py install-hooks --download-gitleaks
+          python3 scripts/project.py scan-history --all
+          python3 scripts/project.py scan-index

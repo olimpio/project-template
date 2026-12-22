@@ -1,0 +1,13 @@
+[extend]
+useDefault = true
+
+[[rules]]
+id = "literal-credential"
+description = "Credencial literal em atribuição"
+regex = '''(?i)\b(?:[a-z0-9_]+_)?(?:api[_-]?key|client[_-]?secret|(?:access_|auth_|refresh_|session_)?token|password|passwd|senha)["']?\s*[:=]\s*["']([a-z0-9_./+@!#$%&*=-]{12,})["']'''
+secretGroup = 1
+
+[[rules]]
+id = "authorization-bearer"
+description = "Valor de autorização Bearer"
+regex = '''(?i)\bbearer\s+[a-z0-9_./+=-]{16,}'''

@@ -1,0 +1,9 @@
+# Segurança do código
+
+O pre-commit examina o índice real, incluindo blobs de commits parciais, e recusa inclusões forçadas que correspondam às exclusões efetivas do clone. Também recusa submódulos sem inspeção. O pre-push bloqueia todo destino na branch protegida e analisa o histórico alcançável de cada commit a enviar. A varredura pode demorar em repositórios grandes e precisa de histórico completo.
+
+A CI valida regras de exclusão compartilhadas, histórico disponível no checkout e índice. Regras padrão do Gitleaks são estendidas em `.gitleaks.toml`. Mudanças em regras, exclusões, hooks ou workflow merecem revisão explícita. Supressões por comentário ou arquivo local do scanner são ignoradas. A automação omite a saída do scanner para evitar divulgar valores ou contexto e informa se houve achado ou erro. Para diagnosticar, reproduza a varredura com Gitleaks e redação integral em ambiente privado. Evite relatórios persistentes, logs públicos e anexos de PR.
+
+Mantenha arquivos privados, exports, tokens, dados de execução e configurações locais fora do índice. Use `.git/info/exclude` para conveniências locais e mantenha proibições comuns no `.gitignore`. A lista deve ser revista por tecnologia. Arquivos ignorados já rastreados exigem tratamento específico. Um resultado limpo cobre os padrões, caminhos e formatos examinados. Formatos binários, conteúdo transformado, grandes arquivos, referências não buscadas ou subprojetos podem exigir análise adicional. Revisão humana do índice e do histórico continua necessária.
+
+Se detectar um segredo antes do push, interrompa o envio, retire-o de cada commit afetado e rode as verificações novamente. Se já foi enviado ou compartilhado, revogue ou rotacione a credencial, trate a exposição com os administradores e obtenha autorização para qualquer reescrita de histórico. Não mostre o valor em mensagens, logs ou documentação.
