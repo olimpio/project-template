@@ -20,6 +20,8 @@ jobs:
         run: python3 scripts/project.py install-hooks --download-gitleaks
       - name: Executar testes
         run: python3 scripts/project.py test
+      - name: Executar os mesmos testes no Docker
+        run: sh scripts/dev-test.sh
   security:
     name: Segurança
     runs-on: ubuntu-24.04

@@ -11,3 +11,5 @@ O GitHub Actions hospedado, as respostas da API administrativa para um novo repo
 ## Resultado registrado
 
 A execução local em Linux x86-64, com Git 2.53.0, Python 3.14.4 e Gitleaks 8.30.1, aprovou os dois testes de integração. O download do Gitleaks passou nas verificações de integridade do pacote e do executável. A análise com actionlint 1.7.7, a sintaxe dos hooks e das configurações e a varredura local com Gitleaks também passaram. A documentação e as automações foram exercitadas sem configurações da aplicação de origem.
+
+Valide também a execução isolada com `sh scripts/dev-test.sh`. O workflow executa a mesma suíte tanto no host quanto na imagem. O teste usa apenas arquivos temporários do contêiner, sem credenciais, socket Docker, histórico Git da estação ou rede durante a execução.

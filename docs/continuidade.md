@@ -2,11 +2,9 @@
 
 ## Preparar
 
-Use Linux POSIX nativo ou, com Windows 11, Ubuntu 24.04 no WSL 2. Em um PowerShell administrativo, rode `wsl --install -d Ubuntu-24.04` e confira a versão com `wsl -l -v`. No WSL, use o Git, o Python e um diretório de projetos do próprio Ubuntu, por exemplo `~/projetos`. [Microsoft Learn](https://learn.microsoft.com/windows/wsl/install).
+Use Docker Engine no Ubuntu ou Docker Desktop com backend e integração WSL 2 no Windows 11. Para instalar o Ubuntu no Windows, rode `wsl --install -d Ubuntu-24.04` em PowerShell administrativo e confira a versão com `wsl -l -v`. No WSL, use o Git e o Python do próprio Ubuntu e um clone dentro do sistema de arquivos Linux. [Docker Engine](https://docs.docker.com/engine/install/ubuntu/), [Docker Desktop e WSL](https://docs.docker.com/desktop/features/wsl/).
 
-Instale Git, Python 3.11+ e certificados do sistema. Instale também o runtime e as dependências documentados no projeto. Use as mesmas versões de runtime no CI e nas estações. O template controla a versão e a integridade do Gitleaks e funciona sem serviços externos nos testes de automação. Cada aplicação deve documentar e fixar suas próprias dependências.
-
-Configure a identidade Git e autentique-se no remoto autorizado. Clone o repositório completo, entre na raiz e execute `python3 scripts/project.py bootstrap --download-gitleaks` em Linux x86-64. Em outro ambiente POSIX, use a versão de Gitleaks exigida e verificada pelo canal oficial e rode o mesmo comando sem a opção de download. O bootstrap usa o instalador existente de hooks, confere a configuração e roda o executor de testes de `project.json`.
+Instale Git, Python 3.11+ e certificados no host que opera o clone e configure a identidade Git. Clone o repositório completo. Em Linux x86-64, execute `python3 scripts/project.py bootstrap --download-gitleaks --docker`. Em outro host POSIX, disponibilize o Gitleaks exigido a partir de fonte verificada e omita a opção de download. O bootstrap instala e confere os hooks do host e executa `project.json` na imagem. Leia [o guia Docker](docker.md) para escolher o perfil e fixar suas dependências.
 
 ## Iniciar ou pausar
 
@@ -16,7 +14,7 @@ Antes de pausar, siga as verificações do projeto, faça um commit dos arquivos
 
 ## Retomar ou recuperar
 
-No novo ambiente, repita a preparação, busque as referências e abra a branch do PR. Compare `git rev-parse HEAD` com a revisão atual do PR antes de editar. Se houver trabalho local ou divergência, preserve os commits e compare as revisões. Rode `python3 scripts/project.py doctor` e `python3 scripts/project.py test`.
+No novo ambiente, repita a preparação, busque as referências e abra a branch do PR. Compare `git rev-parse HEAD` com a revisão atual do PR antes de editar. Se houver trabalho local ou divergência, preserve os commits e compare as revisões. Rode `python3 scripts/project.py doctor` no host e `sh scripts/dev-test.sh` para os testes no Docker.
 
 Use o GitHub como fonte do código publicado. O fluxo funciona em sessões novas do Codex com acesso autorizado. Ao mudar de workspace, verifique separadamente o acesso ao repositório, à branch e ao PR, e confirme que a sessão consegue executar as verificações do clone. Identidade, credenciais, histórico de conversa e políticas pertencem ao ambiente de origem. Na nova sessão, forneça o PR e peça a leitura dos arquivos do projeto e do checkpoint. [Documentação do Codex](https://developers.openai.com/codex/guides/agents-md).
 

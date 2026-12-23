@@ -193,6 +193,8 @@ def doctor(_args):
 def bootstrap(args):
     install(args)
     doctor(args)
+    if args.docker:
+        raise SystemExit(subprocess.call(["sh", "scripts/dev-test.sh"]))
     run_tests(args)
 
 
@@ -385,6 +387,7 @@ def main():
     hooks.set_defaults(run=install)
     setup = commands.add_parser("bootstrap")
     setup.add_argument("--download-gitleaks", action="store_true")
+    setup.add_argument("--docker", action="store_true")
     setup.set_defaults(run=bootstrap)
     cleanup = commands.add_parser("post-merge")
     cleanup.add_argument("branch")
