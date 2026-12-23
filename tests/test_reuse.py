@@ -87,7 +87,8 @@ class ReuseTests(unittest.TestCase):
                    "class AppTest(unittest.TestCase):\n"
                    "    def test_example(self):\n"
                    "        self.assertEqual(sum([2, 3]), 5)\n")
-        self.cli("test")
+        self.cli("bootstrap")
+        self.assertEqual(hook.stat().st_mtime_ns, before)
         self.git("add", ".")
         self.git("commit", "-qm", "Initial fixture")
         self.git("clone", "-q", "--bare", ".", str(self.remote))

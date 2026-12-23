@@ -190,6 +190,12 @@ def doctor(_args):
     print("Configuração local, Gitleaks e hooks verificados.")
 
 
+def bootstrap(args):
+    install(args)
+    doctor(args)
+    run_tests(args)
+
+
 def scan(mode, *args, data=None):
     binary = scanner()
     with tempfile.TemporaryDirectory() as directory:
@@ -377,6 +383,9 @@ def main():
     hooks = commands.add_parser("install-hooks")
     hooks.add_argument("--download-gitleaks", action="store_true")
     hooks.set_defaults(run=install)
+    setup = commands.add_parser("bootstrap")
+    setup.add_argument("--download-gitleaks", action="store_true")
+    setup.set_defaults(run=bootstrap)
     cleanup = commands.add_parser("post-merge")
     cleanup.add_argument("branch")
     cleanup.add_argument("--delete", action="store_true")

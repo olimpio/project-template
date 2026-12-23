@@ -2,8 +2,8 @@
 
 | Classificação | Decisão |
 |---|---|
-| Universal | Trabalhar por branch e PR, validar o índice e o histórico, aguardar checks da revisão atual, manter instalação reproduzível por clone e sincronizar sem reescrever histórico. |
-| Condicional | Escolher runtime, executor, exclusões da tecnologia, método de merge e proteção disponível no plano do servidor. |
+| Universal | Trabalhar por branch e PR, registrar checkpoints na branch e contexto no PR, validar o índice e o histórico, aguardar checks da revisão atual, manter instalação reproduzível por clone e sincronizar sem reescrever histórico. |
+| Condicional | Escolher runtime, executor, estação POSIX nativa ou WSL 2, exclusões da tecnologia, método de merge e proteção disponível no plano do servidor. |
 | Específica | Manter aplicação, modelos de interação, testes de domínio, pacotes publicados e guias de operação específicos em seu projeto. |
 | Sensível | Provisionar identidade, credenciais, permissões e segredos no destino autorizado. Manter esses dados fora de templates, logs e fixtures. |
 

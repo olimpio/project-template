@@ -1,5 +1,11 @@
 ## Alterações
 
+## Retomada (para PR em andamento)
+
+- Estado, decisões e links:
+- Pendências e próximo passo:
+- Validação executada e pendente:
+
 ## Testes e segurança
 
 - [ ] Testes locais e varredura de segurança concluídos.
