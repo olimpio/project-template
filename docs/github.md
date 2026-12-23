@@ -6,7 +6,7 @@ A geração a partir do template entrega os arquivos do repositório. Faça esta
 - [ ] Alinhar a branch padrão a `project.json`. Habilitar PRs e decidir método de merge. Prefira merge commit para limpeza comprovada por ancestralidade.
 - [ ] Decidir se habilita a exclusão automática da branch de origem. Configure esse comportamento no GitHub.
 - [ ] Rodar um PR autorizado para registrar **Testes** e **Segurança** da origem esperada. Conferir a execução dos dois jobs.
-- [ ] Configurar proteção clássica ou ruleset para exigir PR, checks recentes, base em dia e política de bypass. Bloquear alterações forçadas e exclusão da base. Definir se a equipe requer revisão humana. Selecionar os checks efetivamente produzidos pela CI.
+- [ ] Configurar proteção clássica ou ruleset para exigir PR, checks recentes, base em dia e política de bypass. Bloquear alterações forçadas e exclusão da base. Definir se a equipe requer revisão humana. Selecionar os checks efetivamente produzidos pela CI. O check **Testes** deve exigir sucesso das etapas nativa e Docker. O check **Segurança** continua separado para a varredura.
 - [ ] Conferir a aplicação da regra, seu alvo e os atores com bypass. Guardar a distinção entre regra salva, regra aplicada, ausência e estado inconclusivo. Limites de plano ou visibilidade podem deixar uma regra salva com estado **Not enforced**.
 - [ ] Conferir permissões de Actions e acesso a segredos. A CI do template usa apenas leitura e não precisa de segredos externos.
 
