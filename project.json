@@ -1,0 +1,6 @@
+{
+  "name": "project-template",
+  "base": "main",
+  "remote": "origin",
+  "tests": ["python3", "-B", "profiles/python-unittest/run.py", "tests"]
+}

@@ -1,0 +1,14 @@
+#!/usr/bin/env -S python3 -I
+"""O Git executa este hook na raiz, inclusive em branches sem o template."""
+import json
+from pathlib import Path
+import sys
+
+if sys.argv[1] == "prepared":
+    for line in sys.stdin:
+        _, new, ref = line.split()
+        if ref.startswith("refs/heads/") and set(new) == {"0"}:
+            config = Path("project.json")
+            base = json.loads(config.read_text())["base"] if config.exists() else "main"
+            if ref in {"refs/heads/main", "refs/heads/" + base}:
+                sys.exit(f"Exclusão bloqueada: {ref}.")
