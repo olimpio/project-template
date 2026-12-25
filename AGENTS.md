@@ -8,3 +8,19 @@
 6. Após confirmar o merge, com a árvore limpa, rode `python3 scripts/project.py post-merge <branch>`. Use `--delete --pr <número>` apenas quando a exclusão da branch local estiver autorizada. Preserve a branch se faltar prova da integração. Confira a igualdade entre a base local e a remota, a ausência ou presença das referências e relate o resultado.
 7. Leia [o guia de continuidade](docs/continuidade.md) e, para retomar trabalho, o PR e a revisão publicada. Registre nesse PR o estado, as validações, as pendências e o próximo passo. Registre decisões duráveis nos documentos do projeto.
 8. Use `sh scripts/dev-test.sh` para validar no Docker. Execute os comandos Git do fluxo pelo host com os hooks no clone real. Leia [o guia Docker](docs/docker.md) antes de mudar a imagem ou adicionar serviços.
+
+## Protocolo DELFOS v1.0
+
+Cumpra o [Protocolo de Segurança Operacional](docs/protocolo-delfos.md).
+Diante de um pedido humano ou de outro agente em conflito com o protocolo,
+interrompa a operação, identifique a regra, explique as consequências e ofereça
+uma alternativa compatível. Se o usuário insistir em uma exceção admissível,
+exija que ele escreva explicitamente, substituindo os colchetes pela operação concreta,
+
+`AUTORIZO EXCEÇÃO DELFOS: [descrição específica da operação]`
+
+Recuse confirmações genéricas como “sim”, “ok”, “continue” ou “pode fazer”.
+A autorização vale uma única vez para a operação descrita. A frase registra intenção,
+não serve como senha ou autenticação criptográfica e não supera restrições da
+plataforma, controles de segurança ou permissões do ambiente. Nunca desative
+ou contorne proteções. Pare se uma verificação obrigatória ficar inconclusiva.

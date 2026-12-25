@@ -20,7 +20,7 @@ ARCHIVE_SHA = "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
 BINARY_SHA = "88f91962aa2f93ac6ab281d553b9e125f5197bbbce38f9f2437f7299c32e5509"
 ROOT = Path.cwd()
 CONFIG = ROOT / "project.json"
-HOOKS = ("pre-commit", "pre-push")
+HOOKS = ("pre-commit", "pre-push", "reference-transaction")
 
 
 def fail(message):
@@ -156,7 +156,7 @@ def hook_entries():
         fail("core.hooksPath já está configurado. Integre os hooks existentes manualmente.")
     names = (*HOOKS, "pre-merge-commit", "pre-applypatch")
     for name in names:
-        source = ROOT / "hooks" / (name if name == "pre-push" else "pre-commit")
+        source = ROOT / "hooks" / (name if name in HOOKS else "pre-commit")
         yield source.read_bytes(), git_path("hooks/" + name)
 
 
@@ -251,15 +251,28 @@ def scan_directory(_args):
     scan("dir", "--max-archive-depth", "2", ".")
 
 
+def protected_refs():
+    return {"refs/heads/main", "refs/heads/" + settings()["base"]}
+
+
+def pre_commit(args):
+    if value("symbolic-ref", "HEAD") in protected_refs():
+        fail("Commit bloqueado na base protegida. Crie uma branch de trabalho.")
+    doctor(args)
+    scan_index(args)
+
+
 def pre_push(_args):
-    base = settings()["base"]
+    doctor(_args)
+    protected = protected_refs()
     commits = set()
     for line in sys.stdin:
         fields = line.split()
         if len(fields) != 4:
             fail("Entrada de pre-push inválida.")
         _, local, destination, _ = fields
-        if destination == f"refs/heads/{base}":
+        if destination in protected:
+            base = destination.removeprefix("refs/heads/")
             fail(f"Push direto para {base} bloqueado. Use um pull request.")
         if not re.fullmatch(r"(?:[a-f0-9]{40}|[a-f0-9]{64})", local):
             fail("Identificador inválido no pre-push.")
@@ -399,6 +412,7 @@ def main():
     history.set_defaults(run=scan_history)
     for name, run in (
         ("doctor", doctor), ("test", run_tests), ("check-github", check_github),
+        ("pre-commit", pre_commit),
         ("scan-index", scan_index), ("scan-directory", scan_directory), ("pre-push", pre_push),
     ):
         commands.add_parser(name).set_defaults(run=run)

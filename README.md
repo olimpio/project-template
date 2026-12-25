@@ -17,6 +17,7 @@ Use Docker Engine no Ubuntu ou Docker Desktop com backend WSL 2 no Windows. Inst
 
 Crie uma branch a partir da base remota atualizada. Rode `sh scripts/dev-test.sh` depois de editar e `python3 scripts/project.py test` antes de cada commit. Siga as verificações do [AGENTS.md](AGENTS.md) para preparar o índice, publicar a branch e abrir um PR. Aguarde **Testes** (suíte nativa e Docker) e **Segurança** no evento do PR da revisão atual. Após a integração, use o procedimento de limpeza do mesmo guia.
 
+- [Protocolo de Segurança Operacional DELFOS v1.0](docs/protocolo-delfos.md)
 - [Ambiente Docker e perfis opcionais](docs/docker.md)
 - [Estações, workspaces e retomada](docs/continuidade.md)
 - [Configuração e limites no GitHub](docs/github.md)

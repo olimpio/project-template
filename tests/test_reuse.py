@@ -80,6 +80,13 @@ class ReuseTests(unittest.TestCase):
         self.cli("install-hooks")
         self.assertEqual(hook.stat().st_mtime_ns, before)
         self.cli("doctor")
+        push_hook = self.project / ".git/hooks/pre-push"
+        push_hook.chmod(0o644)
+        self.cli("doctor", expected=1)
+        push_hook.chmod(0o755)
+        self.write(".git/project-template-tools/gitleaks", "invalid")
+        self.cli("doctor", expected=1)
+        (self.project / ".git/project-template-tools/gitleaks").unlink()
 
         self.write("tests_app/__init__.py", "")
         self.cli("test", expected=1)
@@ -90,7 +97,12 @@ class ReuseTests(unittest.TestCase):
         self.cli("bootstrap")
         self.assertEqual(hook.stat().st_mtime_ns, before)
         self.git("add", ".")
+        self.assertIn("Commit bloqueado", self.git("commit", "-qm", "Base", expected=1).stderr)
+        self.git("switch", "-qc", "inicio")
         self.git("commit", "-qm", "Initial fixture")
+        self.git("branch", "trunk")
+        self.assertIn("Exclusão bloqueada", self.git("branch", "-D", "trunk", expected=128).stderr)
+        self.git("switch", "-q", "trunk")
         self.git("clone", "-q", "--bare", ".", str(self.remote))
         self.cli("init", "--url", str(self.remote))
         self.cli("init", "--url", str(self.remote))
@@ -136,13 +148,10 @@ class ReuseTests(unittest.TestCase):
         self.cli("scan-history")
         self.cli("post-merge", "docs/guia", "--delete", expected=1)
 
-        # Simulate the hosting service creating a merge commit without modifying
-        # the local protection policy or sending a direct push to the base.
-        self.git("switch", "-q", "trunk")
-        self.git("merge", "--no-ff", "--no-edit", "docs/guia")
+        # Simulate the server advancing the base to the tested feature tip.
         merged = self.git("rev-parse", "HEAD").stdout.strip()
         self.git("--git-dir", str(self.remote), "fetch", "-q", "--no-tags",
-                 str(self.project), "refs/heads/trunk:refs/heads/trunk")
+                 str(self.project), "refs/heads/docs/guia:refs/heads/trunk")
         self.git("update-ref", "refs/remotes/central/fixture/stale", merged)
         result = self.cli("post-merge", "docs/guia")
         self.assertIn("integrada e preservada", result.stdout)
@@ -171,7 +180,8 @@ class ReuseTests(unittest.TestCase):
         self.git("commit", "-qm", "Feature")
         feature = self.git("rev-parse", "HEAD").stdout.strip()
         self.git("switch", "-q", "trunk")
-        self.git("merge", "--squash", "docs/squash")
+        self.write("example.md", "Projeto simulado\n")
+        self.git("add", "example.md")
         self.git("commit", "-qm", "Squashed feature")
         self.git("--git-dir", str(self.remote), "fetch", "-q", "--no-tags",
                  str(self.project), "refs/heads/trunk:refs/heads/trunk")

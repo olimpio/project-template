@@ -31,3 +31,8 @@
 !src/
 !src/**/*.py
 !docs/docker.md
+!hooks/reference-transaction
+!scripts/pre_merge.py
+!tests/test_pre_merge.py
+!docs/protocolo-delfos.md
+!docs/homologacao-geekom.md
